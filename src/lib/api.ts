@@ -31,6 +31,14 @@ type Options = {
   signal?: AbortSignal;
 };
 
+function responseErrorMessage(error: unknown): string | undefined {
+  if (typeof error === "string" && error.trim()) return error;
+  if (error && typeof error === "object" && "message" in error && typeof error.message === "string" && error.message.trim()) {
+    return error.message;
+  }
+  return undefined;
+}
+
 export async function api<T>(path: string, opts: Options = {}): Promise<T> {
   const method = opts.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -65,7 +73,7 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
   }
 
   if (!res.ok) {
-    const body = (data ?? {}) as { error?: string; details?: Record<string, unknown> };
+    const body = (data ?? {}) as { error?: unknown; details?: Record<string, unknown> };
     if (res.status === 401 && typeof window !== "undefined") clearCachedUser();
     if (res.status === 401 && !opts.noRedirect && typeof window !== "undefined") {
       if (window.location.pathname !== "/login") window.location.replace("/login");
@@ -76,7 +84,7 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
         : res.status === 429
           ? "Too many requests right now. Wait a minute and try again."
           : `Request failed (${res.status}).`;
-    throw new ApiError(body.error || fallback, res.status, body.details);
+    throw new ApiError(responseErrorMessage(body.error) ?? fallback, res.status, body.details);
   }
   return data as T;
 }

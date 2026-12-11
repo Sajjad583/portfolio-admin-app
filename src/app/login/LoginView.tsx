@@ -18,6 +18,7 @@ const ERRORS: Record<string, string> = {
   github_failed: "GitHub sign-in failed. Please try again.",
   google_not_configured: "Google sign-in isn't set up on the server yet.",
   github_not_configured: "GitHub sign-in isn't set up on the server yet.",
+  github_not_allowed: "This GitHub account isn't allowed into this admin.",
 };
 
 export default function LoginView() {
