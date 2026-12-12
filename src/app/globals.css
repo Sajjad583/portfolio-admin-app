@@ -585,36 +585,6 @@ p {
   }
 }
 
-/* scrollbar, same style as the public site: thin ink line track, round ink thumb */
-.sidebar {
-  scrollbar-gutter: stable;
-}
-@supports (-moz-appearance: none) {
-  .sidebar {
-    scrollbar-color: var(--ink-2) transparent;
-    scrollbar-width: thin;
-  }
-}
-.sidebar::-webkit-scrollbar {
-  width: 12px;
-}
-.sidebar::-webkit-scrollbar-track {
-  background: linear-gradient(90deg, transparent 5.5px, var(--line-strong) 5.5px, var(--line-strong) 6.5px, transparent 6.5px);
-}
-.sidebar::-webkit-scrollbar-thumb {
-  background: var(--ink-2);
-  border-radius: 999px;
-  border: 3px solid transparent;
-  background-clip: padding-box;
-  min-height: 48px;
-}
-.sidebar::-webkit-scrollbar-thumb:hover {
-  border-width: 2px;
-}
-.sidebar::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
 .sidebar-foot {
   margin-top: auto;
   padding: 16px 20px;
@@ -1884,4 +1854,51 @@ a.row:hover {
   .login-card h1 {
     font-size: 32px;
   }
+}
+
+/* Scrollbars: the public site's ".sbar" look on every scroll area (page, sidebar, editors, tables, modals).
+   A 1px hairline track with a 4px rounded thumb, faint while idle, full and 6px wide on hover. */
+/* Firefox only: Chrome ignores the ::-webkit-scrollbar styles below when scrollbar-color is set */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent;
+  }
+  *:hover {
+    scrollbar-color: var(--ink) transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+}
+::-webkit-scrollbar-track {
+  background:
+    linear-gradient(90deg, transparent 5.5px, color-mix(in srgb, var(--ink) 18%, transparent) 5.5px, color-mix(in srgb, var(--ink) 18%, transparent) 6.5px, transparent 6.5px);
+}
+::-webkit-scrollbar-track:horizontal {
+  background:
+    linear-gradient(180deg, transparent 5.5px, color-mix(in srgb, var(--ink) 18%, transparent) 5.5px, color-mix(in srgb, var(--ink) 18%, transparent) 6.5px, transparent 6.5px);
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  min-height: 44px;
+  min-width: 44px;
+}
+:hover::-webkit-scrollbar-thumb {
+  background-color: var(--ink);
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--ink);
+  border-width: 3px;
+}
+::-webkit-scrollbar-corner,
+::-webkit-scrollbar-button {
+  display: none;
+  background: transparent;
 }
