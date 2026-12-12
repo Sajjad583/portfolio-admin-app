@@ -6,6 +6,26 @@ import { api, ApiError, errorMessage } from "@/lib/api";
 import { itemTitle, TITLE_KEYS } from "@/lib/format";
 import type { ContentItem, JsonObject } from "@/lib/types";
 import { useFeedback } from "./Feedback";
+import { isMediaField, MediaThumb, mediaFolderFor, UploadButton } from "./MediaInput";
+
+const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml";
+const acceptFor = (key: string, value: unknown) =>
+  /pdf/i.test(key)
+    ? "application/pdf"
+    : typeof value === "string" && /\.pdf(\?.*)?$/i.test(value.trim())
+      ? `${IMAGE_ACCEPT},application/pdf`
+      : IMAGE_ACCEPT;
+
+/** The services `image` field is a JSON tuple [src, alt]: returns it when it has that shape (or is empty). */
+function imageTuple(text: string | undefined): string[] | null {
+  try {
+    const v: unknown = JSON.parse(text ?? "");
+    if (Array.isArray(v) && v.every((x) => typeof x === "string")) return v as string[];
+  } catch {
+    /* invalid JSON: no upload row until it parses */
+  }
+  return null;
+}
 
 export type EditorTarget =
   | { mode: "edit"; item: ContentItem }
@@ -35,6 +55,8 @@ function kindOf(key: string, value: unknown, ref?: unknown): Kind {
   if (typeof v === "number") return "number";
   if (v === null || (NULLABLE_KEYS.has(key) && typeof v === "string")) return "nullable";
   if (typeof v === "string") {
+    // Image / file URLs (Cloudinary ones run past 80 chars) stay one-line inputs with an upload button.
+    if (!LONG_KEYS.has(key) && isMediaField(key, v)) return "text";
     return LONG_KEYS.has(key) || v.length > 80 ? "textarea" : "text";
   }
   if (Array.isArray(v)) {
@@ -324,6 +346,7 @@ export default function ItemEditor({
               <Field
                 key={key}
                 name={key}
+                collection={collection}
                 kind={kind}
                 value={form.data[key]}
                 jsonText={form.jsonText[key]}
@@ -360,6 +383,7 @@ export default function ItemEditor({
 
 function Field({
   name,
+  collection,
   kind,
   value,
   jsonText,
@@ -369,6 +393,7 @@ function Field({
   onJson,
 }: {
   name: string;
+  collection: string;
   kind: Kind;
   value: unknown;
   jsonText?: string;
@@ -378,6 +403,8 @@ function Field({
   onJson: (t: string) => void;
 }) {
   const id = `f-${name}`;
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const folder = mediaFolderFor(collection, name);
   const typeLabel: Record<Kind, string> = {
     text: "text",
     textarea: "text",
@@ -419,42 +446,77 @@ function Field({
         />
       );
       break;
-    case "nullable":
-      control = (
-        <input
-          id={id}
-          className={`input ${error ? "invalid" : ""}`}
-          value={typeof value === "string" ? value : ""}
-          placeholder="(none)"
-          onChange={(e) => onChange(e.target.value === "" ? null : e.target.value)}
-        />
-      );
-      break;
     case "list":
       control = <ListField value={Array.isArray(value) ? (value as string[]) : []} onChange={onChange} />;
       break;
-    case "json":
+    case "json": {
+      const tuple = name === "image" ? imageTuple(jsonText) : null;
       control = (
-        <textarea
-          id={id}
-          className={`textarea code ${error ? "invalid" : ""}`}
-          spellCheck={false}
-          value={jsonText ?? ""}
-          onChange={(e) => onJson(e.target.value)}
-        />
+        <>
+          <textarea
+            id={id}
+            className={`textarea code ${error ? "invalid" : ""}`}
+            spellCheck={false}
+            value={jsonText ?? ""}
+            onChange={(e) => onJson(e.target.value)}
+          />
+          {tuple && (
+            <div className="media-row">
+              <MediaThumb src={tuple[0] ?? ""} />
+              <span className="field-hint media-row-note">
+                {tuple[0] ? "Upload a new image to replace the first entry (src)." : "Upload an image to set the first entry (src)."}
+              </span>
+              <UploadButton
+                folder={folder}
+                accept={IMAGE_ACCEPT}
+                onError={setUploadError}
+                onUploaded={(item) => {
+                  const next = tuple.length ? [...tuple] : [""];
+                  next[0] = item.url;
+                  onJson(JSON.stringify(next, null, 2));
+                }}
+              />
+            </div>
+          )}
+        </>
       );
       break;
-    default:
-      control = (
+    }
+    default: {
+      // "text" and "nullable" (an empty nullable input saves null)
+      const nullable = kind === "nullable";
+      const text = typeof value === "string" ? value : nullable ? "" : String(value ?? "");
+      const input = (
         <input
           id={id}
           className={`input ${error ? "invalid" : ""}`}
-          value={typeof value === "string" ? value : String(value ?? "")}
-          onChange={(e) => onChange(e.target.value)}
+          value={text}
+          placeholder={nullable ? "(none)" : undefined}
+          onChange={(e) => {
+            setUploadError(null);
+            onChange(nullable && e.target.value === "" ? null : e.target.value);
+          }}
         />
       );
+      control =
+        isMediaField(name, value) ? (
+          <div className="media-row">
+            <MediaThumb src={text} />
+            {input}
+            <UploadButton
+              folder={folder}
+              accept={acceptFor(name, value)}
+              onError={setUploadError}
+              onUploaded={(item) => onChange(item.url)}
+            />
+          </div>
+        ) : (
+          input
+        );
+    }
   }
 
+  const shownError = error ?? uploadError;
   return (
     <div className="field">
       <div className="field-label">
@@ -464,7 +526,11 @@ function Field({
         <span className="field-type">{typeLabel[kind]}</span>
       </div>
       {control}
-      {error ? <span className="field-error">{error}</span> : hint ? <span className="field-hint">{hint}</span> : null}
+      {shownError ? (
+        <span className="field-error">{shownError}</span>
+      ) : hint ? (
+        <span className="field-hint">{hint}</span>
+      ) : null}
     </div>
   );
 }

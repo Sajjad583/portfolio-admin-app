@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
   ExternalLink,
+  ImageIcon,
   Inbox,
   Layers,
   LayoutDashboard,
@@ -139,7 +140,13 @@ function Chrome({ user, children }: { user: AdminUser; children: React.ReactNode
 
   const is = (href: string) => (href === "/" ? pathname === "/" : pathname === href);
   const section =
-    pathname === "/" ? "Dashboard" : pathname.startsWith("/inbox") ? "Inbox" : "Content";
+    pathname === "/"
+      ? "Dashboard"
+      : pathname.startsWith("/inbox")
+        ? "Inbox"
+        : pathname.startsWith("/media")
+          ? "Media"
+          : "Content";
 
   return (
     <Ctx.Provider value={{ user, unread, collections, refreshUnread, refreshCollections }}>
@@ -179,6 +186,9 @@ function Chrome({ user, children }: { user: AdminUser; children: React.ReactNode
                 </Link>
               );
             })}
+            <Link href="/media" className={`nav-link ${is("/media") ? "active" : ""}`}>
+              <ImageIcon /> Media
+            </Link>
           </nav>
           <div className="sidebar-foot">
             <span className="note">Changes go live within seconds.</span>
