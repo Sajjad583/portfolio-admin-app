@@ -9,7 +9,7 @@ import type { Stats } from "@/lib/types";
 import { useAdmin } from "@/components/Shell";
 
 export default function DashboardPage() {
-  const { user, collections } = useAdmin();
+  const { user } = useAdmin();
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +74,7 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="dash-grid">
+      <div>
         <section>
           <div className="section-head">
             <h2>Latest requests</h2>
@@ -117,23 +117,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <section>
-          <div className="section-head">
-            <h2>Content</h2>
-            <Link href="/content" className="link-arrow">
-              All <ArrowRight />
-            </Link>
-          </div>
-          <div className="rows quick">
-            {collections.length === 0 && <div className="empty">Loading collections…</div>}
-            {collections.map((c) => (
-              <Link key={c.key} href={`/content/${c.key}`}>
-                <span>{c.label}</span>
-                <span className="row-meta">{c.count}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
       </div>
     </>
   );

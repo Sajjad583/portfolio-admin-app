@@ -14,6 +14,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import SaMark from "@/components/SaMark";
 import { api, ApiError } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { cacheUser, clearCachedUser, readCachedUser } from "@/lib/session";
@@ -79,7 +80,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   if (!user) {
     return (
       <div className="boot">
-        <span className="brand">SA.</span>
+        <span className="brand" aria-label="SA."><SaMark /></span>
         {gateError ? (
           <div style={{ display: "grid", gap: 12, justifyItems: "center", maxWidth: 360, textAlign: "center" }}>
             <div className="error-box">{gateError}</div>
@@ -161,9 +162,13 @@ function Chrome({ user, children }: { user: AdminUser; children: React.ReactNode
         <aside className={`sidebar ${open ? "open" : ""}`}>
           <div className="sidebar-top">
             <Link href="/" className="brand" aria-label="Dashboard">
-              SA.
+              <SaMark />
+              <span className="brand-tag">
+                Portfolio
+                <br />
+                Admin
+              </span>
             </Link>
-            <span className="kicker">Admin</span>
             <button
               className="btn btn-icon menu-toggle"
               aria-label={open ? "Close menu" : "Open menu"}

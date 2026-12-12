@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import Shell from "@/components/Shell";
+import SaMark from "@/components/SaMark";
 
 function Boot() {
   return (
     <div className="boot">
-      <span className="brand">SA.</span>
+      <span className="brand" aria-label="SA."><SaMark /></span>
       <span className="kicker">Loading…</span>
     </div>
   );

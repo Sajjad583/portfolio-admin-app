@@ -7,6 +7,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { api } from "@/lib/api";
 import { clearCachedUser } from "@/lib/session";
+import SaMark from "@/components/SaMark";
 
 type Providers = { google: boolean; github: boolean; configured: boolean };
 
@@ -44,7 +45,7 @@ export default function LoginView() {
   return (
     <div className="login">
       <header className="login-head">
-        <span className="brand">SA.</span>
+        <span className="brand" aria-label="SA."><SaMark /></span>
         <span className="kicker">Private · Admin</span>
       </header>
 
