@@ -509,6 +509,112 @@ p {
 .nav-sub.active .count {
   color: var(--line-strong);
 }
+/* collapsible content groups */
+.nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 6px;
+}
+.nav-fold-head {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 36px;
+  position: relative;
+  cursor: pointer;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.nav-fold-head::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.nav-fold-head:hover,
+.nav-fold.open .nav-fold-head {
+  color: var(--ink);
+}
+.nav-fold-head:hover {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.nav-fold-head:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.nav-fold-head .count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.nav-fold-head .chev {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform 0.2s ease;
+}
+.nav-fold.open .nav-fold-head .chev {
+  transform: rotate(180deg);
+}
+.nav-fold-body .nav-sub {
+  padding-left: 48px;
+}
+.nav-fold-body .nav-sub::before {
+  left: 30px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-fold-head .chev {
+    transition: none;
+  }
+}
+
+/* scrollbar, same style as the public site: thin ink line track, round ink thumb */
+.sidebar {
+  scrollbar-gutter: stable;
+}
+@supports (-moz-appearance: none) {
+  .sidebar {
+    scrollbar-color: var(--ink-2) transparent;
+    scrollbar-width: thin;
+  }
+}
+.sidebar::-webkit-scrollbar {
+  width: 12px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: linear-gradient(90deg, transparent 5.5px, var(--line-strong) 5.5px, var(--line-strong) 6.5px, transparent 6.5px);
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--ink-2);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  min-height: 48px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+}
+.sidebar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 .sidebar-foot {
   margin-top: auto;
   padding: 16px 20px;

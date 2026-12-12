@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
+  ChevronDown,
   ExternalLink,
   ImageIcon,
   Inbox,
@@ -20,6 +21,12 @@ import type { AdminUser, CollectionSummary, MessageList } from "@/lib/types";
 import { FeedbackProvider } from "./Feedback";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100";
+
+/* Sidebar groups for content collections, in site order. A collection joins the group its "page" starts with
+   (e.g. "About / Certifications" goes under About); anything unknown lands in "Other". */
+const GROUPS = ["Home", "Work", "Services", "About", "Résumé", "Contact", "Menu / Footer", "All pages"] as const;
+const GROUP_LABEL: Record<string, string> = { "All pages": "Site settings" };
+const groupOf = (page: string) => GROUPS.find((g) => page === g || page.startsWith(g + " ")) ?? "Other";
 const POLL_MS = 60_000;
 
 type AdminCtx = {
@@ -177,15 +184,7 @@ function Chrome({ user, children }: { user: AdminUser; children: React.ReactNode
             <Link href="/content" className={`nav-link ${is("/content") ? "active" : ""}`}>
               <Layers /> Content
             </Link>
-            {collections.map((c) => {
-              const href = `/content/${c.key}`;
-              return (
-                <Link key={c.key} href={href} className={`nav-link nav-sub ${is(href) ? "active" : ""}`}>
-                  {c.label}
-                  <span className="count">{c.count}</span>
-                </Link>
-              );
-            })}
+            <NavGroups collections={collections} pathname={pathname} />
             <Link href="/media" className={`nav-link ${is("/media") ? "active" : ""}`}>
               <ImageIcon /> Media
             </Link>
@@ -222,6 +221,50 @@ function Chrome({ user, children }: { user: AdminUser; children: React.ReactNode
         </div>
       </div>
     </Ctx.Provider>
+  );
+}
+
+/** Content collections grouped by site page; every group starts closed except the one holding the open page. */
+function NavGroups({ collections, pathname }: { collections: CollectionSummary[]; pathname: string }) {
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const groups = [...GROUPS, "Other"]
+    .map((name) => ({ name, items: collections.filter((c) => groupOf(c.page) === name) }))
+    .filter((g) => g.items.length);
+  const activeGroup = groups.find((g) => g.items.some((c) => pathname === `/content/${c.key}`))?.name;
+
+  return (
+    <div className="nav-groups">
+      {groups.map((g) => {
+        const open = openGroups[g.name] ?? g.name === activeGroup;
+        const id = `nav-group-${g.name.replace(/[^a-z]/gi, "").toLowerCase()}`;
+        return (
+          <div key={g.name} className={`nav-fold ${open ? "open" : ""}`}>
+            <button
+              type="button"
+              className="nav-fold-head"
+              aria-expanded={open}
+              aria-controls={id}
+              onClick={() => setOpenGroups((o) => ({ ...o, [g.name]: !open }))}
+            >
+              <span>{GROUP_LABEL[g.name] ?? g.name}</span>
+              <span className="count">{g.items.length}</span>
+              <ChevronDown className="chev" aria-hidden="true" />
+            </button>
+            <div id={id} className="nav-fold-body" hidden={!open}>
+              {g.items.map((c) => {
+                const href = `/content/${c.key}`;
+                return (
+                  <Link key={c.key} href={href} className={`nav-link nav-sub ${pathname === href ? "active" : ""}`}>
+                    {c.label}
+                    <span className="count">{c.count}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
